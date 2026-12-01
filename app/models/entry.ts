@@ -46,6 +46,9 @@ export default class Entry extends BaseModel {
   @belongsTo(() => Roaster) declare roaster: BelongsTo<typeof Roaster>
   @belongsTo(() => RoastLevel) declare roastLevel: BelongsTo<typeof RoastLevel>
 
+  /** Notas de cata según el productor / la tostadora, separadas por coma. */
+  @column() declare producerNotes: string | null
+
   @column() declare drippiaCode: string | null
   @column() declare method: string | null
   @column() declare coffeeG: number | null
@@ -128,6 +131,10 @@ export default class Entry extends BaseModel {
       (p): p is string => Boolean(p) && p !== title
     )
     return parts.length ? parts.join(' · ') : null
+  }
+
+  get producerNoteList() {
+    return splitTags(this.producerNotes)
   }
 
   get myFlavorList() {

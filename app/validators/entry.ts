@@ -12,6 +12,7 @@ export const entryValidator = vine.compile(
     region: text(),
     roaster: text(),
     roastLevel: text(),
+    producerNotes: text(500),
 
     method: text(),
     coffeeG: amount(),

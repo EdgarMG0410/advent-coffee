@@ -56,6 +56,16 @@
           </label>
         @end
       </div>
+      <label class="field producer-notes-field">
+        <span class="field__label">📜 Notas según el productor (separadas por coma)</span>
+        <input
+          type="text"
+          name="producerNotes"
+          value="{{ old('producerNotes') || e.producerNotes || '' }}"
+          maxlength="500"
+          placeholder="Mora seca, cáscara, cítrico…"
+        />
+      </label>
     </fieldset>
 
     <fieldset class="card">

@@ -2015,6 +2015,19 @@ textarea {
 .facts__empty {
   opacity: 0.45;
 }
+.producer-notes-field {
+  margin-top: 18px;
+}
+.producer-notes__label {
+  margin: 18px 0 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
 
 /* ───────────── calendario en una sola pantalla (100vh) ───────────── */
 

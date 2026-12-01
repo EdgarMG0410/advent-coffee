@@ -92,6 +92,7 @@ export default class EntriesController {
       { day: meta.day },
       {
         ...(await resolveCoffee(p)),
+        producerNotes: joinFlavors(null, p.producerNotes),
         method: v(p.method),
         coffeeG: v(p.coffeeG),
         waterMl: v(p.waterMl),

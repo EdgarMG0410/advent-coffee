@@ -59,6 +59,14 @@
                 </div>
               @end
             </dl>
+            @if(entry.producerNoteList.length)
+              <p class="producer-notes__label">📜 Notas según el productor</p>
+              <div class="chips">
+                @each(note in entry.producerNoteList)
+                  <span class="chip chip--soft">{{ note }}</span>
+                @end
+              </div>
+            @end
           </section>
         @end
 

@@ -27,3 +27,6 @@ yarn-error.log
 # Tus recuerdos (base de datos y fotos)
 storage
 .neon
+
+# Estado local de herramientas
+.omc

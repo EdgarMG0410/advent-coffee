@@ -33,21 +33,6 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const cabinet = document.querySelector('.cabinet')
 const doorsGrid = cabinet?.querySelector('.doors')
 
-// El gabinete se inclina siguiendo el cursor.
-if (doorsGrid && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
-  cabinet.addEventListener('pointermove', (e) => {
-    const r = cabinet.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    doorsGrid.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`)
-    doorsGrid.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`)
-  })
-  cabinet.addEventListener('pointerleave', () => {
-    doorsGrid.style.setProperty('--ry', '0deg')
-    doorsGrid.style.setProperty('--rx', '0deg')
-  })
-}
-
 // Al abrir una puerta, la hoja gira del todo y se acerca antes de navegar.
 document.querySelectorAll('a.door').forEach((door) => {
   door.addEventListener('click', (e) => {

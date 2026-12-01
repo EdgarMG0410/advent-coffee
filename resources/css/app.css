@@ -629,8 +629,6 @@ h3 {
 
 /* 6 × 4 puertas; el ancho de cada una (--dw) sale del espacio libre del gabinete */
 .doors {
-  --rx: 0deg;
-  --ry: 0deg;
   --gap: clamp(5px, 1.6vmin, 18px);
   --cols: 6;
   --rows: 4;
@@ -644,8 +642,6 @@ h3 {
   align-content: center;
   gap: var(--gap);
   transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @supports (width: 1cqh) {
   .cabinet {

@@ -38,6 +38,48 @@
       <rect width="100%" height="130" fill="url(#pines-front)" />
       <rect y="123" width="100%" height="7" fill="#d8d1c0" />
     </svg>
+    <div class="sleigh" aria-hidden="true">
+      <svg viewBox="0 -16 270 62">
+        <defs>
+          <linearGradient id="sleigh-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7a5718" />
+            <stop offset=".35" stop-color="#e9cd7f" />
+            <stop offset=".6" stop-color="#b88c37" />
+            <stop offset="1" stop-color="#f6e2a0" />
+          </linearGradient>
+        </defs>
+        <path class="sleigh__reins" d="M48 5Q80 19 114 15Q140 20 164 15Q192 20 219 15" />
+        @each((x, i) in [100, 152, 206])
+          <g transform="translate({{ x }} -8)">
+            <g class="sleigh__rd" style="--d: {{ i }}">
+              <path class="rd__legs rd__legs--b" style="--d: {{ i }}" d="M12 25L3 31M14 26L7 36" />
+              <path class="rd__legs rd__legs--f" style="--d: {{ i }}" d="M33 25L44 31M31 26L40 36" />
+              <ellipse class="rd__body" cx="22" cy="22" rx="15" ry="7" />
+              <path class="rd__body" d="M33 19Q38 14 41 8L45 9Q42 16 37 23Z" />
+              <ellipse class="rd__body" cx="45" cy="8" rx="5.5" ry="3.6" />
+              <path class="rd__body" d="M7 19l-5-3l2 5Z" />
+              <path class="rd__antler" d="M43 5L40-3M41 0L37-1M40-3L42-7M46 5L47-3M47 0L50-2M47-3L45-7" />
+              @if(i === 2)
+                <circle class="rd__nose" cx="50.6" cy="8.6" r="2" />
+              @end
+            </g>
+          </g>
+        @end
+        <g class="sleigh__sled">
+          <circle cx="16" cy="9" r="8" fill="#6b4a2a" />
+          <ellipse cx="34" cy="14" rx="9" ry="10" fill="#9e2a2b" />
+          <path d="M38 10L48 5" stroke="#9e2a2b" stroke-width="3" stroke-linecap="round" />
+          <circle cx="37" cy="1" r="4.6" fill="#e9c7a2" />
+          <path d="M33 2Q37 12 41 2Z" fill="#f4efe6" />
+          <path d="M32.5-1Q37-9 44-6L41.5-2Z" fill="#9e2a2b" />
+          <circle cx="44.5" cy="-6" r="1.8" fill="#f4efe6" />
+          <path d="M32-1.5H42V.5H32Z" fill="#f4efe6" />
+          <path d="M6 36L9 20Q10 16 15 16L30 18Q36 19 42 18L56 16Q62 16 64 22L67 31Q67 36 61 36Z" fill="url(#sleigh-gold)" />
+          <path d="M14 27Q24 22 34 27T56 26" fill="none" stroke="#5a3d12" stroke-width="1.2" />
+          <path class="sleigh__runner" d="M16 36V40M50 36V40M4 40H60Q70 40 72 32Q73 28 69 27" />
+        </g>
+      </svg>
+    </div>
 
     <header class="topbar">
       <a href="/" class="brand">

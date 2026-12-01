@@ -2636,6 +2636,112 @@ textarea {
   }
 }
 
+/* trineo de Santa: cruza el cielo cada cierto tiempo (lo lanza app.js) */
+.sleigh {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 29;
+  width: clamp(170px, 24vw, 320px);
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate3d(-120%, 0, 0);
+  filter: drop-shadow(0 0 8px rgba(255, 214, 140, 0.45));
+  will-change: transform;
+}
+.sleigh svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.sleigh.is-left svg {
+  transform: scaleX(-1);
+}
+.sleigh__reins {
+  fill: none;
+  stroke: #e9cd7f;
+  stroke-width: 0.9;
+}
+.sleigh__runner {
+  fill: none;
+  stroke: url(#sleigh-gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.sleigh__rd {
+  animation: rd-bob 0.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d) * -0.2s);
+}
+.rd__body {
+  fill: #7a5232;
+  stroke: rgba(240, 214, 138, 0.55);
+  stroke-width: 0.6;
+}
+.rd__antler {
+  fill: none;
+  stroke: #d8b878;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.rd__legs {
+  fill: none;
+  stroke: #6e4a2c;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  animation: gallop 0.45s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d) * -0.15s);
+}
+.rd__legs--f {
+  transform-origin: 0 0;
+}
+.rd__legs--b {
+  transform-origin: 100% 0;
+  animation-direction: alternate-reverse;
+}
+.rd__nose {
+  fill: #ff3b2f;
+  filter: drop-shadow(0 0 3px #ff3b2f);
+  animation: nose-glow 0.9s ease-in-out infinite alternate;
+}
+@keyframes rd-bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+@keyframes gallop {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes nose-glow {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.sparkle {
+  position: fixed;
+  z-index: 29;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f6e2a0;
+  box-shadow: 0 0 6px 2px rgba(246, 226, 160, 0.7);
+  pointer-events: none;
+  animation: sparkle 1.3s ease-out forwards;
+}
+@keyframes sparkle {
+  to {
+    opacity: 0;
+    transform: translate(var(--sx), 26px) scale(0.2);
+  }
+}
+
 /* ───────────── transiciones entre páginas ───────────── */
 
 @view-transition {

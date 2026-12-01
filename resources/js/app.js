@@ -175,3 +175,55 @@ if (snowman) {
     if (e.animationName === 'head-pop') snowman.classList.remove('is-popped')
   })
 }
+
+// Trineo de Santa: cruza el cielo cada 35–70 s dejando chispas doradas.
+const sleigh = document.querySelector('.sleigh')
+if (sleigh && !reduceMotion) {
+  const sparkle = (x, y) => {
+    const s = document.createElement('span')
+    s.className = 'sparkle'
+    s.style.left = `${x + (Math.random() - 0.5) * 10}px`
+    s.style.top = `${y + (Math.random() - 0.5) * 8}px`
+    s.style.setProperty('--sx', `${(Math.random() - 0.5) * 24}px`)
+    document.body.append(s)
+    s.addEventListener('animationend', () => s.remove())
+  }
+
+  const schedule = (ms = 35000 + Math.random() * 35000) => setTimeout(fly, ms)
+
+  function fly() {
+    if (document.hidden) return schedule(5000)
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const w = sleigh.offsetWidth
+    const dir = Math.random() < 0.5 ? 1 : -1
+    sleigh.classList.toggle('is-left', dir < 0)
+
+    const y0 = vh * (0.05 + Math.random() * 0.18)
+    const arc = vh * (0.04 + Math.random() * 0.06)
+    const frames = []
+    for (let k = 0; k <= 40; k++) {
+      const t = k / 40
+      const travel = (vw + w * 1.3) * t
+      const x = dir > 0 ? -w * 1.1 + travel : vw + w * 0.2 - travel
+      const y = y0 - Math.sin(t * Math.PI) * arc + Math.sin(t * Math.PI * 7) * 6
+      const r = Math.cos(t * Math.PI * 7) * 2.5 * dir - (t - 0.5) * 6 * dir
+      const s = 0.75 + 0.25 * Math.sin(t * Math.PI)
+      frames.push({ transform: `translate3d(${x}px, ${y}px, 0) rotate(${r}deg) scale(${s})` })
+    }
+
+    sleigh.style.visibility = 'visible'
+    const anim = sleigh.animate(frames, { duration: 11000 + Math.random() * 3000, easing: 'linear' })
+    const trail = setInterval(() => {
+      const b = sleigh.getBoundingClientRect()
+      sparkle(dir > 0 ? b.left + b.width * 0.08 : b.right - b.width * 0.08, b.top + b.height * 0.85)
+    }, 60)
+    anim.onfinish = () => {
+      clearInterval(trail)
+      sleigh.style.visibility = 'hidden'
+      schedule()
+    }
+  }
+
+  schedule(6000 + Math.random() * 6000)
+}

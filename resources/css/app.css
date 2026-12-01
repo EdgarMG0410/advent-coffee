@@ -1981,10 +1981,12 @@ textarea {
   height: 100vh;
   height: 100dvh;
 }
+/* el título grande ya dice "Bitácora de Adviento": sin barra repetida */
 .page-calendar .topbar {
-  width: 100%;
-  max-width: 1320px;
-  padding: clamp(8px, 1.8vh, 18px) 20px clamp(6px, 1vh, 10px);
+  display: none;
+}
+.page-calendar .wrap {
+  padding-top: clamp(16px, 3vh, 32px) !important;
 }
 .page-calendar .footer {
   padding: clamp(4px, 1vh, 10px) 20px clamp(6px, 1.4vh, 14px);

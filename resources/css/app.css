@@ -2160,6 +2160,409 @@ textarea {
   }
 }
 
+/* ───────────── navidad: nieve, pinos y muñeco de nieve ───────────── */
+
+.snowfall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.pines {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 130px;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: 0 100%;
+}
+@media (max-height: 760px), (max-width: 520px) {
+  .pines {
+    width: calc(100% / 0.7);
+    transform: scale(0.7);
+  }
+}
+
+.snowman {
+  position: fixed;
+  left: 18px;
+  bottom: 2px;
+  z-index: 31;
+  width: 90px;
+  height: 130px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 500px;
+  transform-origin: 0 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.snowman:focus-visible {
+  outline: 2px solid var(--brass-hi);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+@media (max-height: 760px), (max-width: 520px) {
+  .snowman {
+    left: 8px;
+    bottom: -4px;
+    transform: scale(0.62);
+  }
+}
+
+.snowman span,
+.snowman i {
+  position: absolute;
+  display: block;
+}
+
+.snowman__shadow {
+  left: 6px;
+  bottom: 0;
+  width: 78px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+}
+
+.snowman__torso {
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.snowman__base,
+.snowman__body,
+.snowman__head {
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff, #ebe8ef 55%, #b5b8c8 100%);
+  box-shadow: inset -6px -8px 14px rgba(70, 80, 115, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.snowman__base {
+  left: 10px;
+  bottom: 4px;
+  width: 70px;
+  height: 60px;
+}
+.snowman__body {
+  left: 19px;
+  bottom: 54px;
+  width: 52px;
+  height: 46px;
+}
+.snowman__body i {
+  left: 23px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1d1a18;
+}
+.snowman__body i:nth-child(1) { top: 13px; }
+.snowman__body i:nth-child(2) { top: 24px; }
+.snowman__body i:nth-child(3) { top: 35px; }
+
+.snowman__scarf {
+  left: 22px;
+  bottom: 93px;
+  width: 46px;
+  height: 10px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, var(--oxblood) 0 6px, #a8823a 6px 9px);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.snowman__scarf::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 10px;
+  height: 26px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(180deg, var(--oxblood) 0 6px, #a8823a 6px 9px);
+  transform: rotate(-10deg);
+}
+
+.snowman__arm {
+  bottom: 78px;
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background: #5a3b22;
+}
+.snowman__arm::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: #5a3b22;
+}
+.snowman__arm--l {
+  left: -12px;
+  transform-origin: 100% 50%;
+  transform: rotate(28deg);
+}
+.snowman__arm--l::after {
+  left: 3px;
+  transform: rotate(35deg);
+}
+.snowman__arm--r {
+  right: -12px;
+  transform-origin: 0 50%;
+  transform: rotate(-28deg);
+}
+.snowman__arm--r::after {
+  right: 3px;
+  transform: rotate(-35deg);
+}
+
+.snowman__head {
+  left: 26px;
+  bottom: 96px;
+  width: 38px;
+  height: 36px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+}
+.snowman__eye {
+  top: 12px;
+  left: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #1d1a18;
+}
+.snowman__eye--r {
+  left: auto;
+  right: 10px;
+}
+.snowman__nose {
+  top: 17px;
+  left: 18px;
+  width: 0;
+  height: 0;
+  border-left: 15px solid #e07a2a;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.25));
+}
+.snowman__mouth {
+  top: 22px;
+  left: 11px;
+  width: 16px;
+  height: 7px;
+  border-bottom: 2px dotted #1d1a18;
+  border-radius: 0 0 50% 50%;
+}
+.snowman__hat {
+  top: -5px;
+  left: 3px;
+  width: 32px;
+  height: 6px;
+  border-radius: 2px;
+  background: #121212;
+  transform-origin: 50% 100%;
+}
+.snowman__hat::before {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #0c0c0c, #2c2c2c 40%, #0c0c0c);
+  box-shadow: inset 0 -4px 0 var(--oxblood);
+}
+
+.snowman__say {
+  left: 52px;
+  bottom: 136px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--font-type);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: 0 100%;
+  pointer-events: none;
+}
+.snowman__say::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  bottom: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--parchment);
+  border-bottom: 0;
+}
+
+.snowman:hover .snowman__head {
+  transform: rotate(-6deg);
+  transition: transform 0.3s;
+}
+
+/* ¡pum! la cabeza sale volando, gira en 3D y vuelve a su lugar */
+.snowman.is-popped .snowman__head {
+  animation: head-pop 1.9s linear;
+}
+.snowman.is-popped .snowman__hat {
+  animation: hat-pop 1.9s ease-in-out;
+}
+.snowman.is-popped .snowman__torso {
+  animation: torso-wobble 1.9s ease-out;
+}
+.snowman.is-popped .snowman__arm--l {
+  animation: flail-l 0.45s ease-in-out 3;
+}
+.snowman.is-popped .snowman__arm--r {
+  animation: flail-r 0.45s ease-in-out 3;
+}
+.snowman.is-popped .snowman__mouth {
+  left: 16px;
+  width: 7px;
+  height: 7px;
+  border: 2px solid #1d1a18;
+  border-radius: 50%;
+}
+.snowman.is-popped .snowman__say {
+  animation: say 1.9s ease-out;
+}
+
+@keyframes head-pop {
+  0% {
+    transform: none;
+  }
+  8% {
+    transform: translateY(5px) scale(1.14, 0.8);
+    animation-timing-function: cubic-bezier(0.15, 0.75, 0.35, 1);
+  }
+  46% {
+    transform: translate3d(28px, -230px, 60px) rotateX(420deg) rotateZ(170deg);
+    animation-timing-function: ease-in-out;
+  }
+  52% {
+    transform: translate3d(32px, -238px, 60px) rotateX(470deg) rotateZ(190deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
+  }
+  86% {
+    transform: translate3d(0, 0, 0) rotateX(720deg) rotateZ(360deg);
+  }
+  91% {
+    transform: translateY(4px) scale(1.16, 0.8);
+  }
+  96% {
+    transform: translateY(-7px) scale(0.94, 1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes hat-pop {
+  0%,
+  8% {
+    transform: none;
+  }
+  32% {
+    transform: translate(-12px, -70px) rotate(-200deg);
+  }
+  56% {
+    transform: translate(-18px, -92px) rotate(-330deg);
+  }
+  82% {
+    transform: translate(0, -6px) rotate(-360deg);
+  }
+  86%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes torso-wobble {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: scale(1.04, 0.94);
+  }
+  16% {
+    transform: rotate(-7deg);
+  }
+  28% {
+    transform: rotate(6deg);
+  }
+  40% {
+    transform: rotate(-4deg);
+  }
+  52% {
+    transform: rotate(2deg);
+  }
+  64% {
+    transform: none;
+  }
+  88% {
+    transform: scale(1.03, 0.95);
+  }
+}
+@keyframes flail-l {
+  50% {
+    transform: rotate(-30deg);
+  }
+}
+@keyframes flail-r {
+  50% {
+    transform: rotate(30deg);
+  }
+}
+@keyframes say {
+  0%,
+  6% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  20%,
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.9);
+  }
+}
+
+/* nieve que salta del cuello */
+.snowman .puff {
+  left: 42px;
+  bottom: 96px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbf6ea;
+  pointer-events: none;
+  animation: puff 0.8s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+@keyframes puff {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+  }
+}
+
 /* ───────────── transiciones entre páginas ───────────── */
 
 @view-transition {

@@ -16,6 +16,28 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
   </head>
   <body class="{{ page ? 'page-' + page : '' }}">
+    <canvas class="snowfall" aria-hidden="true"></canvas>
+    <svg class="pines" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="pine" overflow="visible">
+          <path d="M0 0L12 22H6L20 46H10L26 74H4V86H-4V74H-26L-10 46H-20L-6 22H-12Z" />
+          <path fill="#e9e3d3" d="M0 0L7 13L3 11L0 14L-3 11L-7 13ZM-6 22H6L12 32L7 29L2 32L-3 29L-10 32ZM-10 46H10L17 57L11 54L5 58L-1 54L-8 58L-15 57Z" />
+        </symbol>
+        <pattern id="pines-back" x="37" width="120" height="130" patternUnits="userSpaceOnUse">
+          <use href="#pine" fill="#22352a" transform="translate(20 69.8) scale(.7)" />
+          <use href="#pine" fill="#22352a" transform="translate(62 52.6) scale(.9)" />
+          <use href="#pine" fill="#22352a" transform="translate(100 75) scale(.64)" />
+        </pattern>
+        <pattern id="pines-front" width="180" height="130" patternUnits="userSpaceOnUse">
+          <use href="#pine" fill="#0c1811" transform="translate(32 44)" />
+          <use href="#pine" fill="#0c1811" transform="translate(92 66.4) scale(.74)" />
+          <use href="#pine" fill="#0c1811" transform="translate(145 26.8) scale(1.2)" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="130" fill="url(#pines-back)" opacity=".6" />
+      <rect width="100%" height="130" fill="url(#pines-front)" />
+      <rect y="123" width="100%" height="7" fill="#d8d1c0" />
+    </svg>
 
     <header class="topbar">
       <a href="/" class="brand">
@@ -56,5 +78,23 @@
     </main>
 
     <footer class="footer"><span>✦</span> Tostado a mano con café y un poco de AdonisJS <span>✦</span></footer>
+    <button class="snowman" type="button" aria-label="Muñeco de nieve (tócalo)">
+      <span class="snowman__shadow"></span>
+      <span class="snowman__torso">
+        <span class="snowman__arm snowman__arm--l"></span>
+        <span class="snowman__arm snowman__arm--r"></span>
+        <span class="snowman__base"></span>
+        <span class="snowman__body"><i></i><i></i><i></i></span>
+        <span class="snowman__scarf"></span>
+      </span>
+      <span class="snowman__head">
+        <span class="snowman__hat"></span>
+        <span class="snowman__eye"></span>
+        <span class="snowman__eye snowman__eye--r"></span>
+        <span class="snowman__nose"></span>
+        <span class="snowman__mouth"></span>
+      </span>
+      <span class="snowman__say" aria-live="polite"></span>
+    </button>
   </body>
 </html>

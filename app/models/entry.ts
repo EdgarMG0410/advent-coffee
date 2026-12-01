@@ -4,6 +4,7 @@ import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import Companion from '#models/companion'
 import Photo from '#models/photo'
+import ExtraCoffee from '#models/extra_coffee'
 import Producer from '#models/producer'
 import Varietal from '#models/varietal'
 import CoffeeProcess from '#models/process'
@@ -83,6 +84,10 @@ export default class Entry extends BaseModel {
   @hasMany(() => Photo)
   declare photos: HasMany<typeof Photo>
 
+  /** Otros cafés que vinieron en la misma caja. */
+  @hasMany(() => ExtraCoffee)
+  declare extraCoffees: HasMany<typeof ExtraCoffee>
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 
@@ -98,6 +103,16 @@ export default class Entry extends BaseModel {
       .preload('region')
       .preload('roaster')
       .preload('roastLevel')
+      .preload('extraCoffees', (extra) =>
+        extra
+          .orderBy('position', 'asc')
+          .preload('producer')
+          .preload('varietal')
+          .preload('process')
+          .preload('region')
+          .preload('roaster')
+          .preload('roastLevel')
+      )
   })
 
   /** Nombre de la entidad ya precargada, o null. */
@@ -122,6 +137,14 @@ export default class Entry extends BaseModel {
    */
   get title() {
     return this.nameOf('producer') ?? this.nameOf('varietal') ?? this.nameOf('region')
+  }
+
+  /** Título con todos los cafés de la caja: "Banko Taratu & Dionel Chilito". */
+  get fullTitle() {
+    const extras = ((this.$preloaded.extraCoffees as unknown as ExtraCoffee[] | undefined) ?? [])
+      .map((c) => c.title)
+      .filter((t): t is string => Boolean(t))
+    return [this.title, ...extras].filter(Boolean).join(' & ') || null
   }
 
   /** "Gesha · Lavado · Huila" sin repetir lo que ya es el título. */

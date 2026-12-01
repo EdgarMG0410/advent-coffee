@@ -73,7 +73,7 @@
                 @if(done)
                   <span class="door__kicker">Día {{ door.day }}</span>
                   <span class="door__coffee">
-                    {{ door.entry.title || 'Café del día ' + door.day }}
+                    {{ door.entry.fullTitle || 'Café del día ' + door.day }}
                     @if(door.entry.roaster)
                       <small>{{ door.entry.roaster.name }}</small>
                     @end

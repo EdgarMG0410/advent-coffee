@@ -18,7 +18,7 @@
     <div>
       <p class="day-hero__date">{{ meta.longLabel }}</p>
       <h1 class="day-hero__title">
-        {{ entry && entry.hasCoffee ? (entry.title || 'Café del día ' + meta.day) : 'Puerta abierta' }}
+        {{ entry && entry.hasCoffee ? (entry.fullTitle || 'Café del día ' + meta.day) : 'Puerta abierta' }}
       </h1>
       @if(entry && entry.subtitle)
         <p class="day-hero__sub">{{ entry.subtitle }}</p>
@@ -68,6 +68,27 @@
               </div>
             @end
           </section>
+          @each((extra, index) in entry.extraCoffees)
+            <section class="card">
+              <h2 class="card__title">🫘 El otro café de la caja{{ entry.extraCoffees.length > 1 ? ' · ' + (index + 2) : '' }}</h2>
+              <dl class="facts">
+                @each(catalog in catalogs)
+                  <div class="{{ extra[catalog.field] ? '' : 'facts__empty' }}">
+                    <dt>{{ catalog.emoji }} {{ catalog.label }}</dt>
+                    <dd>{{ extra[catalog.field] ? extra[catalog.field].name : '—' }}</dd>
+                  </div>
+                @end
+              </dl>
+              @if(extra.producerNoteList.length)
+                <p class="producer-notes__label">📜 Notas según el productor</p>
+                <div class="chips">
+                  @each(note in extra.producerNoteList)
+                    <span class="chip chip--soft">{{ note }}</span>
+                  @end
+                </div>
+              @end
+            </section>
+          @end
         @end
 
         @if(entry.hasRecipe)

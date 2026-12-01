@@ -1,0 +1,258 @@
+@layout({ title: 'Día ' + meta.day })
+  <nav class="daynav">
+    @if(prev)
+      <a href="/dia/{{ prev }}" class="btn btn--ghost">← Día {{ prev }}</a>
+    @else
+      <span></span>
+    @end
+    <a href="/" class="btn btn--ghost">🗓️ Calendario</a>
+    @if(next)
+      <a href="/dia/{{ next }}" class="btn btn--ghost">Día {{ next }} →</a>
+    @else
+      <span></span>
+    @end
+  </nav>
+
+  <section class="day-hero door--c{{ meta.day % 6 }}">
+    <div class="day-hero__num">{{ meta.day }}</div>
+    <div>
+      <p class="day-hero__date">{{ meta.longLabel }}</p>
+      <h1 class="day-hero__title">
+        {{ entry && entry.hasCoffee ? (entry.title || 'Café del día ' + meta.day) : 'Puerta abierta' }}
+      </h1>
+      @if(entry && entry.subtitle)
+        <p class="day-hero__sub">{{ entry.subtitle }}</p>
+      @end
+      @if(entry && entry.roaster)
+        <p class="day-hero__sub">🔥 tostado por {{ entry.roaster.name }}{{ entry.roastLevel ? ' · tueste ' + entry.roastLevel.name.toLowerCase() : '' }}</p>
+      @end
+    </div>
+    <a href="/dia/{{ meta.day }}/editar" class="btn btn--primary day-hero__edit">
+      {{ entry && entry.hasCoffee ? '✏️ Editar' : '☕ Registrar café' }}
+    </a>
+  </section>
+
+  @if(!entry || !entry.hasCoffee)
+    <section class="card card--cta">
+      <h2>¿Qué café salió hoy del calendario?</h2>
+      <p>Trae la receta desde Drippia y luego anota lo que percibiste.</p>
+      <form method="POST" action="/dia/{{ meta.day }}/drippia" class="inline-form">
+        {{ csrfField() }}
+        <input type="text" name="code" placeholder="drippia.app/r/ABC1234 o ABC-1234" required />
+        <button class="btn btn--primary" type="submit">Importar de Drippia</button>
+      </form>
+      <a href="/dia/{{ meta.day }}/editar" class="link">o escribirlo a mano →</a>
+    </section>
+  @end
+
+  @if(entry)
+    <div class="grid-2">
+      <div class="stack">
+        @if(entry.hasCoffee)
+          <section class="card">
+            <h2 class="card__title">🫘 El café</h2>
+            <dl class="facts">
+              @each(catalog in catalogs)
+                <div class="{{ entry[catalog.field] ? '' : 'facts__empty' }}">
+                  <dt>{{ catalog.emoji }} {{ catalog.label }}</dt>
+                  <dd>{{ entry[catalog.field] ? entry[catalog.field].name : '—' }}</dd>
+                </div>
+              @end
+            </dl>
+          </section>
+        @end
+
+        @if(entry.hasRecipe)
+          <section class="card">
+            <h2 class="card__title">
+              📝 La receta
+              @if(entry.drippiaCode)
+                <a class="badge" href="https://drippia.app/r/{{ entry.drippiaCode }}" target="_blank" rel="noopener">
+                  Drippia · {{ entry.drippiaCode }}
+                </a>
+              @end
+            </h2>
+            <div class="recipe-stats">
+              @if(entry.method)
+                <span><small>Método</small>{{ entry.method }}</span>
+              @end
+              @if(entry.coffeeG)
+                <span><small>Café</small>{{ entry.coffeeG }} g</span>
+              @end
+              @if(entry.waterMl)
+                <span><small>Agua</small>{{ entry.waterMl }} ml</span>
+              @end
+              @if(entry.ratioLabel)
+                <span><small>Ratio</small>{{ entry.ratioLabel }}</span>
+              @end
+              @if(entry.temperatureC)
+                <span><small>Temp.</small>{{ entry.temperatureC }} °C</span>
+              @end
+              @if(entry.totalTimeLabel)
+                <span><small>Tiempo</small>{{ entry.totalTimeLabel }}</span>
+              @end
+              @if(entry.grind)
+                <span class="wide"><small>Molienda</small>{{ entry.grind }}</span>
+              @end
+            </div>
+            @if(entry.steps.length)
+              <ol class="steps">
+                @each(step in entry.steps)
+                  <li>
+                    <strong>{{ step.title }}</strong>
+                    <span class="steps__meta">
+                      @if(step.waterAmount)
+                        💧 {{ step.waterAmount }} ml
+                      @end
+                      @if(step.durationSeconds)
+                        ⏱️ {{ Math.floor(step.durationSeconds / 60) }}:{{ String(step.durationSeconds % 60).padStart(2, '0') }}
+                      @end
+                    </span>
+                    @if(step.description)
+                      <p>{{ step.description }}</p>
+                    @end
+                  </li>
+                @end
+              </ol>
+            @end
+          </section>
+        @end
+      </div>
+
+      <section class="card card--notes">
+        <h2 class="card__title">💭 Lo que yo percibí</h2>
+        @if(entry.myRating)
+          <div class="big-cups">
+            @!cups({ value: entry.myRating })
+          </div>
+        @end
+        @if(entry.myFlavorList.length)
+          <div class="chips">
+            @each(flavor in entry.myFlavorList)
+              <span class="chip">{{ flavor }}</span>
+            @end
+          </div>
+        @end
+        @if(entry.myNotes)
+          <blockquote class="handwritten">{{ entry.myNotes }}</blockquote>
+        @end
+        @if(sensoryAxes.some((a) => entry[a.key]))
+          <div class="sensory">
+            @each(axis in sensoryAxes)
+              @if(entry[axis.key])
+                <div class="sensory__row">
+                  <span>{{ axis.label }}</span>
+                  <span class="sensory__bar"><span style="width: {{ entry[axis.key] * 20 }}%"></span></span>
+                  <small>{{ entry[axis.key] }}/5</small>
+                </div>
+              @end
+            @end
+          </div>
+        @end
+        @if(!entry.myRating && !entry.myFlavorList.length && !entry.myNotes)
+          <p class="muted">Aún no anotas tus notas de cata.
+            <a class="link" href="/dia/{{ meta.day }}/editar#mis-notas">Escribirlas →</a>
+          </p>
+        @end
+      </section>
+    </div>
+  @end
+
+  <section class="section" id="acompanantes">
+    <h2 class="section__title">🤝 ¿Quién me acompañó?</h2>
+    @if(entry && entry.companions.length)
+      <div class="companions">
+        @each(c in entry.companions)
+          <article class="card companion">
+            <header class="companion__head">
+              <span class="avatar door--c{{ c.name.length % 6 }}">{{ c.name.charAt(0).toUpperCase() }}</span>
+              <div>
+                <strong>{{ c.name }}</strong>
+                @if(c.rating)
+                  @!cups({ value: c.rating })
+                @end
+              </div>
+              <form method="POST" action="/acompanantes/{{ c.id }}/eliminar" onsubmit="return confirm('¿Quitar estas notas?')">
+                {{ csrfField() }}
+                <button class="icon-btn" title="Quitar">✕</button>
+              </form>
+            </header>
+            @if(c.flavorList.length)
+              <div class="chips">
+                @each(flavor in c.flavorList)
+                  <span class="chip chip--soft">{{ flavor }}</span>
+                @end
+              </div>
+            @end
+            @if(c.notes)
+              <p class="handwritten">{{ c.notes }}</p>
+            @end
+          </article>
+        @end
+      </div>
+    @end
+
+    <details class="card add-card" {{ entry && entry.companions.length ? '' : 'open' }}>
+      <summary>➕ Añadir a alguien que tomó café conmigo</summary>
+      <form method="POST" action="/dia/{{ meta.day }}/acompanantes" class="form">
+        {{ csrfField() }}
+        <div class="row">
+          <label class="field">
+            <span class="field__label">Nombre</span>
+            <input type="text" name="name" required maxlength="80" placeholder="¿Quién?" />
+          </label>
+          <div class="field">
+            <span class="field__label">¿Cuánto le gustó?</span>
+            @!cupRating({ name: 'rating', value: null, idPrefix: 'comp' })
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__label">Notas que percibió</span>
+          @!flavorPicker({ groups: flavorGroups, checked: [], extra: '', compact: true })
+        </div>
+        <label class="field">
+          <span class="field__label">Lo que dijo</span>
+          <textarea name="notes" rows="3" maxlength="3000" placeholder="“Sabe a pay de manzana…”"></textarea>
+        </label>
+        <button class="btn btn--primary" type="submit">Guardar sus notas</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="section" id="fotos">
+    <h2 class="section__title">📸 Recuerdos</h2>
+    @if(entry && entry.photos.length)
+      <div class="polaroids">
+        @each((photo, index) in entry.photos)
+          <figure class="polaroid" style="--tilt: {{ [-3, 2, -1.5, 3, -2.5, 1][index % 6] }}deg">
+            <a href="{{ photo.url }}" target="_blank" rel="noopener">
+              <img src="{{ photo.url }}" alt="{{ photo.caption || 'Foto del día ' + meta.day }}" loading="lazy" />
+            </a>
+            <figcaption>{{ photo.caption || 'día ' + meta.day }}</figcaption>
+            <form method="POST" action="/fotos/{{ photo.id }}/eliminar" onsubmit="return confirm('¿Borrar esta foto?')">
+              {{ csrfField() }}
+              <button class="icon-btn polaroid__del" title="Borrar foto">✕</button>
+            </form>
+          </figure>
+        @end
+      </div>
+    @end
+
+    <form method="POST" action="/dia/{{ meta.day }}/fotos" enctype="multipart/form-data" class="card upload">
+      {{ csrfField() }}
+      <label class="dropzone">
+        <input type="file" name="photos" accept="image/*" multiple required data-preview="#preview" />
+        <span class="dropzone__icon">🖼️</span>
+        <span class="dropzone__text">Elige fotos de este café (puedes elegir varias)</span>
+      </label>
+      <div id="preview" class="preview"></div>
+      <div class="row">
+        <label class="field">
+          <span class="field__label">Pie de foto (opcional)</span>
+          <input type="text" name="caption" maxlength="120" placeholder="La taza de la mañana…" />
+        </label>
+        <button class="btn btn--primary" type="submit">Subir fotos</button>
+      </div>
+    </form>
+  </section>
+@end

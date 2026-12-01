@@ -1,0 +1,30 @@
+<div class="flavor-picker {{ compact ? 'flavor-picker--compact' : '' }}">
+  @each(group in groups)
+    <div class="flavor-group">
+      <span class="flavor-group__name">{{ group.emoji }} {{ group.name }}</span>
+      <div class="chips">
+        @each(flavor in group.flavors)
+          <label class="chip-toggle">
+            <input
+              type="checkbox"
+              name="flavors[]"
+              value="{{ flavor }}"
+              {{ (checked || []).includes(flavor) ? 'checked' : '' }}
+            />
+            <span>{{ flavor }}</span>
+          </label>
+        @end
+      </div>
+    </div>
+  @end
+  <label class="field">
+    <span class="field__label">Otras notas (separadas por coma)</span>
+    <input
+      type="text"
+      name="flavorsExtra"
+      value="{{ extra || '' }}"
+      placeholder="mandarina, galleta, piloncillo…"
+      maxlength="500"
+    />
+  </label>
+</div>

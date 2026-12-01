@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title ? title + ' · ' : '' }}Bitácora de Adviento</title>
+    <link rel="preconnect" href="https://fonts.bunny.net" />
+    <link
+      href="https://fonts.bunny.net/css?family=playfair-display:400,400i,700,700i,900|oswald:400,500,600|lora:400,400i,600,700|special-elite:400"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>"
+    />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+  </head>
+  <body class="{{ page ? 'page-' + page : '' }}">
+
+    <header class="topbar">
+      <a href="/" class="brand">
+        <span class="brand__cup" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 13h16v6a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" />
+            <path d="M22 15h2.5a3 3 0 0 1 0 6H21" />
+            <path d="M11 4c-1 1.5 1 2.5 0 4M15.5 4c-1 1.5 1 2.5 0 4" />
+          </svg>
+        </span>
+        <span>Bitácora de Adviento</span>
+      </a>
+      <span class="topbar__note">Diciembre en tazas</span>
+    </header>
+
+    <main class="wrap">
+      @flashMessage('success')
+        <div class="toast toast--ok" role="status">{{ $message }}</div>
+      @end
+      @flashMessage('notice')
+        <div class="toast toast--info" role="status">{{ $message }}</div>
+      @end
+      @flashMessage('error')
+        <div class="toast toast--err" role="alert">{{ $message }}</div>
+      @end
+      @if(flashMessages.has('inputErrorsBag'))
+        <div class="toast toast--err" role="alert">
+          <strong>Revisa estos campos:</strong>
+          <ul>
+            @each((messages, field) in flashMessages.get('inputErrorsBag'))
+              <li>{{ messages.join(', ') }}</li>
+            @end
+          </ul>
+        </div>
+      @end
+
+      {{{ await $slots.main() }}}
+    </main>
+
+    <footer class="footer"><span>✦</span> Tostado a mano con café y un poco de AdonisJS <span>✦</span></footer>
+  </body>
+</html>

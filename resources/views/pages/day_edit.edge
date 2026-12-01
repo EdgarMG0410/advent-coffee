@@ -1,0 +1,134 @@
+@let(e = entry || {})
+@layout({ title: 'Editar día ' + meta.day })
+  <nav class="daynav">
+    <a href="/dia/{{ meta.day }}" class="btn btn--ghost">← Volver al día {{ meta.day }}</a>
+    <span></span>
+    <a href="/" class="btn btn--ghost">🗓️ Calendario</a>
+  </nav>
+
+  <section class="day-hero day-hero--slim door--c{{ meta.day % 6 }}">
+    <div class="day-hero__num">{{ meta.day }}</div>
+    <div>
+      <p class="day-hero__date">{{ meta.longLabel }}</p>
+      <h1 class="day-hero__title">Mi café del día</h1>
+    </div>
+  </section>
+
+  <section class="card card--drippia">
+    <h2 class="card__title">💧 Traer receta de Drippia</h2>
+    <p class="muted">
+      En Drippia toca <em>Compartir</em> en la receta y pega aquí el link o el código.
+      Rellenará productor, varietal, proceso, región, tueste y la receta; tus notas no se tocan.
+    </p>
+    <form method="POST" action="/dia/{{ meta.day }}/drippia" class="inline-form">
+      {{ csrfField() }}
+      <input type="text" name="code" placeholder="drippia.app/r/ABC1234 o ABC-1234" value="{{ e.drippiaCode || '' }}" required />
+      <button class="btn btn--primary" type="submit">Importar</button>
+    </form>
+  </section>
+
+  <form method="POST" action="/dia/{{ meta.day }}" class="form form--entry">
+    {{ csrfField() }}
+
+    <fieldset class="card">
+      <legend class="card__title">🫘 El café</legend>
+      <p class="muted fieldset-hint">
+        Escribe o elige de lo que ya has usado: cada productor, varietal, tostadora… se guarda una vez y se reutiliza.
+      </p>
+      <div class="coffee-grid">
+        @each(catalog in catalogs)
+          <label class="field">
+            <span class="field__label">{{ catalog.emoji }} {{ catalog.label }}</span>
+            <input
+              type="text"
+              name="{{ catalog.field }}"
+              value="{{ old(catalog.field) || coffee[catalog.field] }}"
+              list="dl-{{ catalog.field }}"
+              maxlength="120"
+              autocomplete="off"
+              placeholder="{{ catalog.placeholder }}"
+            />
+            <datalist id="dl-{{ catalog.field }}">
+              @each(option in options[catalog.field])
+                <option value="{{ option }}"></option>
+              @end
+            </datalist>
+          </label>
+        @end
+      </div>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend class="card__title">📝 La receta</legend>
+      <div class="row">
+        <label class="field">
+          <span class="field__label">Método</span>
+          <input type="text" name="method" value="{{ old('method') || e.method || '' }}" maxlength="120" placeholder="V60, Chemex, AeroPress…" />
+        </label>
+        <label class="field field--sm">
+          <span class="field__label">Café (g)</span>
+          <input type="number" step="0.1" min="0" name="coffeeG" value="{{ old('coffeeG') || e.coffeeG || '' }}" />
+        </label>
+        <label class="field field--sm">
+          <span class="field__label">Agua (ml)</span>
+          <input type="number" step="1" min="0" name="waterMl" value="{{ old('waterMl') || e.waterMl || '' }}" />
+        </label>
+        <label class="field field--sm">
+          <span class="field__label">Ratio (1:x)</span>
+          <input type="number" step="0.1" min="0" name="ratio" value="{{ old('ratio') || e.ratio || '' }}" />
+        </label>
+        <label class="field field--sm">
+          <span class="field__label">Temp. (°C)</span>
+          <input type="number" step="0.5" min="0" name="temperatureC" value="{{ old('temperatureC') || e.temperatureC || '' }}" />
+        </label>
+      </div>
+      <div class="row">
+        <label class="field field--grow">
+          <span class="field__label">Molienda</span>
+          <input type="text" name="grind" value="{{ old('grind') || e.grind || '' }}" maxlength="120" placeholder="Comandante · 24 clicks" />
+        </label>
+        <label class="field field--sm">
+          <span class="field__label">Tiempo total</span>
+          <input type="text" name="totalTime" value="{{ old('totalTime') || e.totalTimeLabel || '' }}" placeholder="3:30" pattern="\d{1,3}(:\d{1,2})?" />
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label">Pasos (uno por línea: título · agua ml · tiempo · nota)</span>
+        <textarea name="stepsText" rows="5" placeholder="Bloom · 50 ml · 0:45&#10;Primer vertido · 150 ml · 1:15 · en espiral">{{ old('stepsText') || stepsText }}</textarea>
+      </label>
+    </fieldset>
+
+    <fieldset class="card card--notes" id="mis-notas">
+      <legend class="card__title">💭 Lo que yo percibí</legend>
+      <div class="field">
+        <span class="field__label">¿Cuánto me gustó?</span>
+        @!cupRating({ name: 'myRating', value: e.myRating, idPrefix: 'me' })
+      </div>
+      <div class="field">
+        <span class="field__label">Notas de cata</span>
+        @!flavorPicker({ groups: flavorGroups, checked: flavors.checked, extra: flavors.extra })
+      </div>
+      <div class="field">
+        <span class="field__label">Perfil sensorial (1 – 5 · deja en 0 lo que no evaluaste)</span>
+        <div class="sliders">
+          @each(axis in sensoryAxes)
+            <label class="slider">
+              <span>{{ axis.label }}</span>
+              <input type="range" min="0" max="5" step="1" name="{{ axis.key }}" value="{{ e[axis.key] ?? 0 }}" data-output />
+              <output>{{ e[axis.key] ?? 0 }}</output>
+            </label>
+          @end
+        </div>
+      </div>
+      <label class="field">
+        <span class="field__label">Mi bitácora</span>
+        <textarea name="myNotes" rows="5" class="handwritten-input" maxlength="5000" placeholder="Al principio cítrico, al enfriarse salió algo como té negro con miel…">{{ old('myNotes') || e.myNotes || '' }}</textarea>
+      </label>
+    </fieldset>
+
+    <div class="savebar">
+      <a href="/dia/{{ meta.day }}" class="btn btn--ghost">Cancelar</a>
+      <button class="btn btn--primary btn--lg" type="submit">Guardar en mi bitácora ☕</button>
+    </div>
+  </form>
+@end

@@ -1,0 +1,12 @@
+<div class="cup-rating" role="radiogroup" aria-label="Calificación">
+  @each(i in [5, 4, 3, 2, 1])
+    <input
+      type="radio"
+      id="{{ idPrefix }}-rate-{{ i }}"
+      name="{{ name }}"
+      value="{{ i }}"
+      {{ Number(value) === i ? 'checked' : '' }}
+    />
+    <label for="{{ idPrefix }}-rate-{{ i }}" title="{{ i }} de 5">☕</label>
+  @end
+</div>

@@ -33,20 +33,35 @@ export default class EntriesController {
     return meta
   }
 
+  /** Pestañas 13.1 / 13.2… de una caja con varios cafés. */
+  private tabs(entries: Entry[], active: number, href: (slot: number) => string) {
+    return entries.map((e) => ({
+      slot: e.slot,
+      label: e.label,
+      title: e.title,
+      href: href(e.slot),
+      active: e.slot === active,
+    }))
+  }
+
   async show(ctx: HttpContext) {
     const meta = this.guardDay(ctx)
     if (!meta) return
 
-    const entry = await Entry.query()
-      .where('day', meta.day)
+    const entries = await Entry.forDay(meta.day)
       .withScopes((scopes) => scopes.withCoffee())
       .preload('companions', (q) => q.orderBy('id', 'asc'))
       .preload('photos', (q) => q.orderBy('id', 'asc'))
-      .first()
+    const slot = Entry.pickSlot(entries, ctx.request.input('cafe'))
+    const entry = entries.find((e) => e.slot === slot) ?? null
 
     return ctx.view.render('pages/day', {
       meta,
+      entries,
       entry,
+      slot,
+      boxTitle: Entry.boxTitle(entries.filter((e) => e.hasCoffee)),
+      tabs: entries.length > 1 ? this.tabs(entries, slot, (s) => `/dia/${meta.day}?cafe=${s}`) : [],
       catalogs: COFFEE_CATALOGS,
       flavorGroups: FLAVOR_GROUPS,
       sensoryAxes: SENSORY_AXES,
@@ -59,16 +74,27 @@ export default class EntriesController {
     const meta = this.guardDay(ctx)
     if (!meta) return
 
-    const entry = await Entry.query()
-      .where('day', meta.day)
-      .withScopes((scopes) => scopes.withCoffee())
-      .first()
+    const entries = await Entry.forDay(meta.day).withScopes((scopes) => scopes.withCoffee())
+    const slot = Entry.pickSlot(entries, ctx.request.input('cafe'), true)
+    const entry = entries.find((e) => e.slot === slot) ?? null
+    const href = (s: number) => `/dia/${meta.day}/editar?cafe=${s}`
+    const nextSlot = Math.max(0, ...entries.map((e) => e.slot)) + 1
+
+    const tabs = this.tabs(entries, slot, href)
+    if (!entry) {
+      tabs.push({ slot, label: `${meta.day}.${slot}`, title: 'Café nuevo', href: href(slot), active: true })
+    } else if (entries.length < 9) {
+      tabs.push({ slot: nextSlot, label: '＋', title: 'Otro café de la caja', href: href(nextSlot), active: false })
+    }
+
     const coffee = Object.fromEntries(
       COFFEE_CATALOGS.map((c) => [c.field, entry?.[c.field]?.name ?? ''])
     )
     return ctx.view.render('pages/day_edit', {
       meta,
       entry,
+      slot,
+      tabs,
       coffee,
       catalogs: COFFEE_CATALOGS,
       options: await catalogOptions(),
@@ -84,12 +110,13 @@ export default class EntriesController {
     if (!meta) return
 
     const p = await ctx.request.validateUsing(entryValidator)
+    const slot = Entry.pickSlot(await Entry.forDay(meta.day), p.slot, true)
     const v = <T>(value: T | undefined) => value ?? null
     // Un slider en 0 significa "no lo evalué".
     const sense = (value: number | undefined) => value || null
 
     await Entry.updateOrCreate(
-      { day: meta.day },
+      { day: meta.day, slot },
       {
         ...(await resolveCoffee(p)),
         producerNotes: joinFlavors(null, p.producerNotes),
@@ -114,13 +141,14 @@ export default class EntriesController {
     )
 
     ctx.session.flash('success', '¡Guardado en tu bitácora! ☕✨')
-    return ctx.response.redirect(`/dia/${meta.day}`)
+    return ctx.response.redirect(`/dia/${meta.day}?cafe=${slot}`)
   }
 
   async importDrippia(ctx: HttpContext) {
     const meta = this.guardDay(ctx)
     if (!meta) return
 
+    const slot = Entry.pickSlot(await Entry.forDay(meta.day), ctx.request.input('slot'), true)
     try {
       const { code, raw, fields } = await fetchSharedRecipe(ctx.request.input('code', ''))
       const { coffee, ...recipe } = fields
@@ -131,7 +159,7 @@ export default class EntriesController {
         )
       )
       await Entry.updateOrCreate(
-        { day: meta.day },
+        { day: meta.day, slot },
         {
           ...filled,
           ...(await resolveCoffee(coffee, true)),
@@ -144,6 +172,6 @@ export default class EntriesController {
       if (!(error instanceof DrippiaError)) throw error
       ctx.session.flash('error', error.message)
     }
-    return ctx.response.redirect(`/dia/${meta.day}/editar`)
+    return ctx.response.redirect(`/dia/${meta.day}/editar?cafe=${slot}`)
   }
 }

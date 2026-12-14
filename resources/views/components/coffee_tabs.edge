@@ -1,0 +1,16 @@
+@if(tabs.length)
+  <nav class="coffee-tabs" aria-label="Cafés de la caja">
+    @each(tab in tabs)
+      <a
+        href="{{ tab.href }}"
+        class="coffee-tab {{ tab.active ? 'is-active' : '' }} {{ tab.label === '＋' ? 'coffee-tab--add' : '' }}"
+        @if(tab.active)
+          aria-current="page"
+        @end
+      >
+        <strong>{{ tab.label }}</strong>
+        <small>{{ tab.title || 'Sin datos aún' }}</small>
+      </a>
+    @end
+  </nav>
+@end

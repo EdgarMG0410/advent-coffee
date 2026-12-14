@@ -17,12 +17,13 @@ export default class PhotosController {
       size: '15mb',
       extnames: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif'],
     })
+    const slot = Entry.pickSlot(await Entry.forDay(day), request.input('slot'))
     if (files.length === 0) {
       session.flash('error', 'Elige al menos una foto 📷')
-      return response.redirect(`/dia/${day}#fotos`)
+      return response.redirect(`/dia/${day}?cafe=${slot}#fotos`)
     }
 
-    const entry = await Entry.firstOrCreate({ day })
+    const entry = await Entry.firstOrCreate({ day, slot })
     const caption = request.input('caption') || null
     const rejected: string[] = []
 
@@ -47,17 +48,17 @@ export default class PhotosController {
     const saved = files.length - rejected.length
     if (saved) session.flash('success', `${saved} foto${saved === 1 ? '' : 's'} guardada${saved === 1 ? '' : 's'} 📸`)
     if (rejected.length) session.flash('error', `No pude guardar: ${rejected.join(' · ')}`)
-    return response.redirect(`/dia/${day}#fotos`)
+    return response.redirect(`/dia/${day}?cafe=${slot}#fotos`)
   }
 
   async destroy({ params, response }: HttpContext) {
     const photo = await Photo.query().where('id', params.id).preload('entry').firstOrFail()
-    const day = photo.entry.day
+    const { day, slot } = photo.entry
     await photoStore()
       .delete(photo.filename)
       .catch((error) => console.error('[fotos] delete falló', error))
     await photo.delete()
-    return response.redirect(`/dia/${day}#fotos`)
+    return response.redirect(`/dia/${day}?cafe=${slot}#fotos`)
   }
 
   async serve({ params, response }: HttpContext) {

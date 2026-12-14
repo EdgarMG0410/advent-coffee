@@ -3,9 +3,12 @@ import vine from '@vinejs/vine'
 const text = (max = 120) => vine.string().trim().maxLength(max).optional()
 const amount = () => vine.number().min(0).max(100000).optional()
 const sense = () => vine.number().range([0, 5]).optional()
+/** Qué café de la caja: 1 → "13.1", 2 → "13.2"… */
+const slot = () => vine.number().withoutDecimals().range([1, 9]).optional()
 
 export const entryValidator = vine.compile(
   vine.object({
+    slot: slot(),
     producer: text(),
     varietal: text(),
     process: text(),
@@ -38,6 +41,7 @@ export const entryValidator = vine.compile(
 
 export const companionValidator = vine.compile(
   vine.object({
+    slot: slot(),
     name: vine.string().trim().minLength(1).maxLength(80),
     flavors: vine.array(vine.string().trim().maxLength(60)).optional(),
     flavorsExtra: text(500),

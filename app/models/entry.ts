@@ -4,7 +4,6 @@ import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import Companion from '#models/companion'
 import Photo from '#models/photo'
-import ExtraCoffee from '#models/extra_coffee'
 import Producer from '#models/producer'
 import Varietal from '#models/varietal'
 import CoffeeProcess from '#models/process'
@@ -31,6 +30,10 @@ export default class Entry extends BaseModel {
 
   @column()
   declare day: number
+
+  /** Número del café dentro de la caja del día: 1 → "13.1", 2 → "13.2"… */
+  @column()
+  declare slot: number
 
   // El café: cada dato es su propia entidad reutilizable
   @column() declare producerId: number | null
@@ -84,10 +87,6 @@ export default class Entry extends BaseModel {
   @hasMany(() => Photo)
   declare photos: HasMany<typeof Photo>
 
-  /** Otros cafés que vinieron en la misma caja. */
-  @hasMany(() => ExtraCoffee)
-  declare extraCoffees: HasMany<typeof ExtraCoffee>
-
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 
@@ -103,16 +102,6 @@ export default class Entry extends BaseModel {
       .preload('region')
       .preload('roaster')
       .preload('roastLevel')
-      .preload('extraCoffees', (extra) =>
-        extra
-          .orderBy('position', 'asc')
-          .preload('producer')
-          .preload('varietal')
-          .preload('process')
-          .preload('region')
-          .preload('roaster')
-          .preload('roastLevel')
-      )
   })
 
   /** Nombre de la entidad ya precargada, o null. */
@@ -139,12 +128,31 @@ export default class Entry extends BaseModel {
     return this.nameOf('producer') ?? this.nameOf('varietal') ?? this.nameOf('region')
   }
 
-  /** Título con todos los cafés de la caja: "Banko Taratu & Dionel Chilito". */
-  get fullTitle() {
-    const extras = ((this.$preloaded.extraCoffees as unknown as ExtraCoffee[] | undefined) ?? [])
-      .map((c) => c.title)
-      .filter((t): t is string => Boolean(t))
-    return [this.title, ...extras].filter(Boolean).join(' & ') || null
+  /** "13.2": el día y, si la caja trae varios cafés, cuál de ellos. */
+  get label() {
+    return `${this.day}.${this.slot}`
+  }
+
+  /** Los cafés de un día, en el orden de la caja. */
+  static forDay(day: number) {
+    return Entry.query().where('day', day).orderBy('slot', 'asc')
+  }
+
+  /**
+   * El slot pedido si ese café ya existe (o, con `allowNew`, si es el
+   * siguiente libre); si no, el primero de la caja.
+   */
+  static pickSlot(entries: Entry[], raw: unknown, allowNew = false) {
+    const wanted = Number(raw)
+    const slots = entries.map((e) => e.slot)
+    const next = Math.max(0, ...slots) + 1
+    if (slots.includes(wanted) || (allowNew && wanted === next)) return wanted
+    return slots[0] ?? 1
+  }
+
+  /** Título con todos los cafés de una caja: "Dionel Chilito & Banko Taratu". */
+  static boxTitle(entries: Entry[]) {
+    return entries.map((e) => e.title).filter(Boolean).join(' & ') || null
   }
 
   /** "Gesha · Lavado · Huila" sin repetir lo que ya es el título. */

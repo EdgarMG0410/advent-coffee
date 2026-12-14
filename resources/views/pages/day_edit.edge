@@ -1,7 +1,7 @@
 @let(e = entry || {})
 @layout({ title: 'Editar día ' + meta.day })
   <nav class="daynav">
-    <a href="/dia/{{ meta.day }}" class="btn btn--ghost">← Volver al día {{ meta.day }}</a>
+    <a href="/dia/{{ meta.day }}?cafe={{ slot }}" class="btn btn--ghost">← Volver al día {{ meta.day }}</a>
     <span></span>
     <a href="/" class="btn btn--ghost">🗓️ Calendario</a>
   </nav>
@@ -10,9 +10,11 @@
     <div class="day-hero__num">{{ meta.day }}</div>
     <div>
       <p class="day-hero__date">{{ meta.longLabel }}</p>
-      <h1 class="day-hero__title">Mi café del día</h1>
+      <h1 class="day-hero__title">{{ tabs.length > 2 || slot > 1 ? 'Café ' + meta.day + '.' + slot : 'Mi café del día' }}</h1>
     </div>
   </section>
+
+  @!coffeeTabs({ tabs })
 
   <section class="card card--drippia">
     <h2 class="card__title">💧 Traer receta de Drippia</h2>
@@ -22,6 +24,7 @@
     </p>
     <form method="POST" action="/dia/{{ meta.day }}/drippia" class="inline-form">
       {{ csrfField() }}
+      <input type="hidden" name="slot" value="{{ slot }}" />
       <input type="text" name="code" placeholder="drippia.app/r/ABC1234 o ABC-1234" value="{{ e.drippiaCode || '' }}" required />
       <button class="btn btn--primary" type="submit">Importar</button>
     </form>
@@ -29,6 +32,7 @@
 
   <form method="POST" action="/dia/{{ meta.day }}" class="form form--entry">
     {{ csrfField() }}
+    <input type="hidden" name="slot" value="{{ slot }}" />
 
     <fieldset class="card">
       <legend class="card__title">🫘 El café</legend>
@@ -137,7 +141,7 @@
     </fieldset>
 
     <div class="savebar">
-      <a href="/dia/{{ meta.day }}" class="btn btn--ghost">Cancelar</a>
+      <a href="/dia/{{ meta.day }}?cafe={{ slot }}" class="btn btn--ghost">Cancelar</a>
       <button class="btn btn--primary btn--lg" type="submit">Guardar en mi bitácora ☕</button>
     </div>
   </form>

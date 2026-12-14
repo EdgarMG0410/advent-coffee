@@ -10,7 +10,8 @@ export default class CompanionsController {
     if (!isValidDay(day) || !isUnlocked(day)) return response.redirect('/')
 
     const p = await request.validateUsing(companionValidator)
-    const entry = await Entry.firstOrCreate({ day })
+    const slot = Entry.pickSlot(await Entry.forDay(day), p.slot)
+    const entry = await Entry.firstOrCreate({ day, slot })
     await entry.related('companions').create({
       name: p.name,
       flavors: joinFlavors(p.flavors, p.flavorsExtra),
@@ -19,13 +20,13 @@ export default class CompanionsController {
     })
 
     session.flash('success', `Notas de ${p.name} guardadas 💛`)
-    return response.redirect(`/dia/${day}#acompanantes`)
+    return response.redirect(`/dia/${day}?cafe=${slot}#acompanantes`)
   }
 
   async destroy({ params, response }: HttpContext) {
     const companion = await Companion.query().where('id', params.id).preload('entry').firstOrFail()
-    const day = companion.entry.day
+    const { day, slot } = companion.entry
     await companion.delete()
-    return response.redirect(`/dia/${day}#acompanantes`)
+    return response.redirect(`/dia/${day}?cafe=${slot}#acompanantes`)
   }
 }

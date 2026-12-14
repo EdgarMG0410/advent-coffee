@@ -1,0 +1,20 @@
+@if(entries.length > 1)
+  <div class="field coffee-picker" role="radiogroup" aria-label="{{ question }}">
+    <span class="field__label">{{ question }}</span>
+    <div class="chips">
+      @each(e in entries)
+        <label class="chip-toggle">
+          <input
+            type="radio"
+            name="slot"
+            value="{{ e.slot }}"
+            {{ e.slot === slot ? 'checked' : '' }}
+          />
+          <span>{{ e.label }} · {{ e.title || 'café' }}</span>
+        </label>
+      @end
+    </div>
+  </div>
+@else
+  <input type="hidden" name="slot" value="{{ slot }}" />
+@end

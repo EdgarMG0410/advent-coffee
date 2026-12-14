@@ -18,7 +18,7 @@
     <div>
       <p class="day-hero__date">{{ meta.longLabel }}</p>
       <h1 class="day-hero__title">
-        {{ entry && entry.hasCoffee ? (entry.fullTitle || 'Café del día ' + meta.day) : 'Puerta abierta' }}
+        {{ boxTitle || (entry && entry.hasCoffee ? 'Café del día ' + meta.day : 'Puerta abierta') }}
       </h1>
       @if(entry && entry.subtitle)
         <p class="day-hero__sub">{{ entry.subtitle }}</p>
@@ -27,10 +27,12 @@
         <p class="day-hero__sub">🔥 tostado por {{ entry.roaster.name }}{{ entry.roastLevel ? ' · tueste ' + entry.roastLevel.name.toLowerCase() : '' }}</p>
       @end
     </div>
-    <a href="/dia/{{ meta.day }}/editar" class="btn btn--primary day-hero__edit">
+    <a href="/dia/{{ meta.day }}/editar?cafe={{ slot }}" class="btn btn--primary day-hero__edit">
       {{ entry && entry.hasCoffee ? '✏️ Editar' : '☕ Registrar café' }}
     </a>
   </section>
+
+  @!coffeeTabs({ tabs })
 
   @if(!entry || !entry.hasCoffee)
     <section class="card card--cta">
@@ -38,10 +40,11 @@
       <p>Trae la receta desde Drippia y luego anota lo que percibiste.</p>
       <form method="POST" action="/dia/{{ meta.day }}/drippia" class="inline-form">
         {{ csrfField() }}
+        <input type="hidden" name="slot" value="{{ slot }}" />
         <input type="text" name="code" placeholder="drippia.app/r/ABC1234 o ABC-1234" required />
         <button class="btn btn--primary" type="submit">Importar de Drippia</button>
       </form>
-      <a href="/dia/{{ meta.day }}/editar" class="link">o escribirlo a mano →</a>
+      <a href="/dia/{{ meta.day }}/editar?cafe={{ slot }}" class="link">o escribirlo a mano →</a>
     </section>
   @end
 
@@ -50,7 +53,7 @@
       <div class="stack">
         @if(entry.hasCoffee)
           <section class="card">
-            <h2 class="card__title">🫘 El café</h2>
+            <h2 class="card__title">🫘 El café{{ tabs.length ? ' ' + entry.label : '' }}</h2>
             <dl class="facts">
               @each(catalog in catalogs)
                 <div class="{{ entry[catalog.field] ? '' : 'facts__empty' }}">
@@ -68,27 +71,6 @@
               </div>
             @end
           </section>
-          @each((extra, index) in entry.extraCoffees)
-            <section class="card">
-              <h2 class="card__title">🫘 El otro café de la caja{{ entry.extraCoffees.length > 1 ? ' · ' + (index + 2) : '' }}</h2>
-              <dl class="facts">
-                @each(catalog in catalogs)
-                  <div class="{{ extra[catalog.field] ? '' : 'facts__empty' }}">
-                    <dt>{{ catalog.emoji }} {{ catalog.label }}</dt>
-                    <dd>{{ extra[catalog.field] ? extra[catalog.field].name : '—' }}</dd>
-                  </div>
-                @end
-              </dl>
-              @if(extra.producerNoteList.length)
-                <p class="producer-notes__label">📜 Notas según el productor</p>
-                <div class="chips">
-                  @each(note in extra.producerNoteList)
-                    <span class="chip chip--soft">{{ note }}</span>
-                  @end
-                </div>
-              @end
-            </section>
-          @end
         @end
 
         @if(entry.hasRecipe)
@@ -180,7 +162,7 @@
         @end
         @if(!entry.myRating && !entry.myFlavorList.length && !entry.myNotes)
           <p class="muted">Aún no anotas tus notas de cata.
-            <a class="link" href="/dia/{{ meta.day }}/editar#mis-notas">Escribirlas →</a>
+            <a class="link" href="/dia/{{ meta.day }}/editar?cafe={{ slot }}#mis-notas">Escribirlas →</a>
           </p>
         @end
       </section>
@@ -189,14 +171,19 @@
 
   <section class="section" id="acompanantes">
     <h2 class="section__title">🤝 ¿Quién me acompañó?</h2>
-    @if(entry && entry.companions.length)
+    @let(companionCount = entries.reduce((n, e) => n + e.companions.length, 0))
+    @if(companionCount)
       <div class="companions">
-        @each(c in entry.companions)
+        @each(e in entries)
+        @each(c in e.companions)
           <article class="card companion">
             <header class="companion__head">
               <span class="avatar door--c{{ c.name.length % 6 }}">{{ c.name.charAt(0).toUpperCase() }}</span>
               <div>
                 <strong>{{ c.name }}</strong>
+                @if(tabs.length)
+                  <a class="badge companion__coffee" href="/dia/{{ meta.day }}?cafe={{ e.slot }}">{{ e.label }} · {{ e.title || 'café' }}</a>
+                @end
                 @if(c.rating)
                   @!cups({ value: c.rating })
                 @end
@@ -218,13 +205,15 @@
             @end
           </article>
         @end
+        @end
       </div>
     @end
 
-    <details class="card add-card" {{ entry && entry.companions.length ? '' : 'open' }}>
+    <details class="card add-card" {{ companionCount ? '' : 'open' }}>
       <summary>➕ Añadir a alguien que tomó café conmigo</summary>
       <form method="POST" action="/dia/{{ meta.day }}/acompanantes" class="form">
         {{ csrfField() }}
+        @!coffeePicker({ entries, slot, question: '¿Qué café probó?' })
         <div class="row">
           <label class="field">
             <span class="field__label">Nombre</span>
@@ -250,14 +239,16 @@
 
   <section class="section" id="fotos">
     <h2 class="section__title">📸 Recuerdos</h2>
-    @if(entry && entry.photos.length)
+    @let(photos = entries.flatMap((e) => e.photos.map((photo) => ({ photo, e }))))
+    @if(photos.length)
       <div class="polaroids">
-        @each((photo, index) in entry.photos)
+        @each((item, index) in photos)
+          @let(photo = item.photo)
           <figure class="polaroid" style="--tilt: {{ [-3, 2, -1.5, 3, -2.5, 1][index % 6] }}deg">
             <a href="{{ photo.url }}" target="_blank" rel="noopener">
               <img src="{{ photo.url }}" alt="{{ photo.caption || 'Foto del día ' + meta.day }}" loading="lazy" />
             </a>
-            <figcaption>{{ photo.caption || 'día ' + meta.day }}</figcaption>
+            <figcaption>{{ photo.caption || 'día ' + meta.day }}{{ tabs.length ? ' · ' + item.e.label : '' }}</figcaption>
             <form method="POST" action="/fotos/{{ photo.id }}/eliminar" onsubmit="return confirm('¿Borrar esta foto?')">
               {{ csrfField() }}
               <button class="icon-btn polaroid__del" title="Borrar foto">✕</button>
@@ -269,6 +260,7 @@
 
     <form method="POST" action="/dia/{{ meta.day }}/fotos" enctype="multipart/form-data" class="card upload">
       {{ csrfField() }}
+      @!coffeePicker({ entries, slot, question: '¿De qué café son?' })
       <label class="dropzone">
         <input type="file" name="photos" accept="image/*" multiple required data-preview="#preview" />
         <span class="dropzone__icon">🖼️</span>

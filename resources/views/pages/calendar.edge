@@ -31,7 +31,7 @@
       <span class="pill"><small>Fotos</small><strong>{{ stats.photos }}</strong></span>
       <span class="pill"><small>Compañía</small><strong>{{ stats.companions }}</strong></span>
       @if(stats.favorite)
-        <a class="pill pill--fav" href="/dia/{{ stats.favorite.day }}">
+        <a class="pill pill--fav" href="/dia/{{ stats.favorite.day }}?cafe={{ stats.favorite.slot }}">
           <small>★ Favorito</small>
           <strong>{{ stats.favorite.title || 'Día ' + stats.favorite.day }}</strong>
         </a>
@@ -57,7 +57,7 @@
 
     <ol class="doors">
       @each((door, index) in doors)
-        @let(done = door.entry && door.entry.hasCoffee)
+        @let(done = door.done)
         <li class="doors__item" style="--i: {{ index }}">
           @if(door.unlocked)
             <a
@@ -73,13 +73,13 @@
                 @if(done)
                   <span class="door__kicker">Día {{ door.day }}</span>
                   <span class="door__coffee">
-                    {{ door.entry.fullTitle || 'Café del día ' + door.day }}
-                    @if(door.entry.roaster)
-                      <small>{{ door.entry.roaster.name }}</small>
+                    {{ door.title || 'Café del día ' + door.day }}
+                    @if(door.roasters)
+                      <small>{{ door.roasters }}</small>
                     @end
                   </span>
-                  @if(door.entry.myRating)
-                    @!cups({ value: door.entry.myRating })
+                  @if(door.rating)
+                    @!cups({ value: door.rating })
                   @end
                 @elseif(door.isToday)
                   <span class="door__kicker">Hoy</span>
